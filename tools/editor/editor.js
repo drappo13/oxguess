@@ -5,7 +5,10 @@ import { oxHead } from "/site/js/art.js";
 
 const ORDER = ["when", "big", "far", "many", "wild"];
 const KINDS = { "": "(category default)", height: "How tall", weight: "How heavy", length: "How long", hot: "How hot", fast: "How fast", old: "How old", time: "How long (time)", other: "Other" };
-const UNITS = ["", "km", "m", "cm", "t", "kg", "s", "min", "km/h", "years", "°C"];
+// Population questions fit both How big and How many: one dropped into a slot takes that slot's category.
+const POPULATION_CATS = ["big", "many"];
+const fits = (q, cat) => q.cat === cat || (POPULATION_CATS.includes(cat) && POPULATION_CATS.includes(q.cat) && /\bpopulation\b/i.test(q.q));
+const UNITS = ["", "km", "m", "cm", "t", "kg", "g", "s", "min", "hours", "days", "km/h", "years", "°C", "dollars", "pounds", "euros", "points"];
 const el = document.getElementById("ed");
 const pad = (n) => String(n).padStart(2, "0");
 const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -132,10 +135,12 @@ function notLive() {
 // ---------- schedule ----------
 function slot(d, j, locked) {
   const id = DAYS[d][j], q = byId()[id], cat = ORDER[j], used = dateOfId();
-  const spares = Q.filter((x) => x.cat === cat && !used[x.id] && !x.retired);
+  const spares = Q.filter((x) => fits(x, cat) && !used[x.id] && !x.retired && !x.backup);
+  const backups = Q.filter((x) => fits(x, cat) && !used[x.id] && !x.retired && x.backup);
   const later = Object.keys(DAYS).filter((k) => k > today && k !== d && byId()[DAYS[k][j]]).sort();
   const pick = locked ? "" : `<select data-swap="${d}|${j}"><option value="">Swap for…</option>
     ${spares.length ? `<optgroup label="Spare ${CATS[cat].label} questions">${spares.map((x) => `<option value="spare:${x.id}">${esc(x.q.slice(0, 70))}</option>`).join("")}</optgroup>` : ""}
+    ${backups.length ? `<optgroup label="Backup ${CATS[cat].label} questions">${backups.map((x) => `<option value="spare:${x.id}">${esc(x.q.slice(0, 70))}</option>`).join("")}</optgroup>` : ""}
     ${later.length ? `<optgroup label="Swap days with">${later.map((k) => `<option value="day:${k}">${nice(k)}: ${esc(byId()[DAYS[k][j]].q.slice(0, 50))}</option>`).join("")}</optgroup>` : ""}
   </select>`;
   if (!q) return `<div class="ed-slot" style="--cat:${CATS[cat].color}"><span class="ed-chip">${CATS[cat].label}</span><span class="ed-q ed-warn">${id ? `${esc(id)} isn't in the bank` : "Empty: pick a question"}</span><span></span><span></span><div class="ed-acts">${pick}</div></div>`;
@@ -166,21 +171,22 @@ function schedule() {
     ${showPast ? past.map(day).join("") : ""}
     ${rest.map(day).join("")}
     <div class="ed-tools"><button class="btn primary" id="add-day">Add ${nice(shift(last, 1))}</button>${last > today ? `<button class="btn" id="drop-day">Remove ${nice(last)}</button>` : ""}
-      <span class="muted small">${Q.filter((q) => !dateOfId()[q.id] && !q.retired).length} spare questions in the bank. The schedule runs to ${nice(last)}; after that the game repeats from round 1.</span></div>`;
+      <span class="muted small">${Q.filter((q) => !dateOfId()[q.id] && !q.retired && !q.backup).length} spare and ${Q.filter((q) => !dateOfId()[q.id] && !q.retired && q.backup).length} backup questions in the bank. The schedule runs to ${nice(last)}; after that the game repeats from round 1.</span></div>`;
 }
 
 // ---------- bank ----------
 function bank() {
   const used = dateOfId(), t = filter.text.toLowerCase();
   // Bank = everything still to come (scheduled from tomorrow, plus spares): the list you edit most.
-  const status = (q) => (q.retired ? "retired" : !used[q.id] ? "spare" : used[q.id] < today ? "played" : used[q.id] === today ? "today" : "scheduled");
+  // Backup: not good enough for the schedule as it stands, kept to edit or use if needed (q.backup says why).
+  const status = (q) => (q.retired ? "retired" : !used[q.id] ? (q.backup ? "backup" : "spare") : used[q.id] < today ? "played" : used[q.id] === today ? "today" : "scheduled");
   const group = (q) => ({ spare: "bank", scheduled: "bank" })[status(q)] ?? status(q);
   const rows = Q.filter((q) => group(q) === filter.status && (!filter.cat || q.cat === filter.cat) && (!filter.ready || READY.has(q.id) === (filter.ready === "ready")) && (!t || `${q.id} ${q.q}`.toLowerCase().includes(t)))
     .sort((a, b) => (used[a.id] ?? "9999").localeCompare(used[b.id] ?? "9999") || ORDER.indexOf(a.cat) - ORDER.indexOf(b.cat) || a.id.localeCompare(b.id));
   return `<div class="ed-tools">
       <button class="btn primary" id="new">New question</button>
       <input id="f-text" placeholder="Search" value="${esc(filter.text)}">
-      <select id="f-status">${[["bank", "Bank (coming up and spare)"], ["today", "Today"], ["played", "Played"], ["retired", "Retired"]].map(([v, l]) => `<option value="${v}" ${filter.status === v ? "selected" : ""}>${l}</option>`).join("")}</select>
+      <select id="f-status">${[["bank", "Bank (coming up and spare)"], ["backup", "Backup"], ["today", "Today"], ["played", "Played"], ["retired", "Retired"]].map(([v, l]) => `<option value="${v}" ${filter.status === v ? "selected" : ""}>${l}</option>`).join("")}</select>
       <select id="f-ready">${[["", "Ready or not"], ["ready", "Ready"], ["not", "Not ready"]].map(([v, l]) => `<option value="${v}" ${filter.ready === v ? "selected" : ""}>${l}</option>`).join("")}</select>
       <select id="f-cat"><option value="">Every category</option>${ORDER.map((c) => `<option value="${c}" ${filter.cat === c ? "selected" : ""}>${CATS[c].label}</option>`).join("")}</select>
       <span class="muted small">${rows.length} of ${Q.length}</span>
@@ -188,7 +194,7 @@ function bank() {
     <table class="ed-bank"><thead><tr><th>Ready</th><th>Status</th><th>Category</th><th>Question</th><th>Answer</th><th style="width:320px">Sliders A and B</th></tr></thead><tbody>
     ${rows.map((q) => { const s = status(q); return `<tr data-edit="${esc(q.id)}" style="--cat:${CATS[q.cat].color}">
       <td>${readyBtn(q.id)}</td>
-      <td class="st ${s}">${s === "scheduled" ? nice(used[q.id]) : s === "played" ? `Played ${nice(used[q.id])}` : s === "today" ? "Today" : s === "spare" ? "Spare" : "Retired"}</td>
+      <td class="st ${s}">${s === "scheduled" ? nice(used[q.id]) : s === "played" ? `Played ${nice(used[q.id])}` : s === "today" ? "Today" : s === "spare" ? "Spare" : s === "backup" ? `<span title="${esc(q.backup)}">Backup</span>` : "Retired"}</td>
       <td><span class="ed-chip">${esc(catLabel(q))}</span></td><td>${esc(q.q)}<br><span class="muted" style="font:600 11px ui-monospace,Menlo,monospace">${esc(q.id)}</span></td>
       <td>${esc(fmt(q, q.answer))}</td><td>${pair(q)}</td></tr>`; }).join("")}
     </tbody></table>`;
@@ -248,6 +254,7 @@ function panel() {
       ${f("source.name", "Source name", input("source.name", q.source?.name ?? ""), "w2")}
       ${f("source.url", "Source link", input("source.url", q.source?.url ?? "", "url"), "w2")}
       ${f("evidence", "Evidence (the line in the source that gives the answer)", `<textarea data-k="evidence">${esc(q.evidence)}</textarea>`, "w4")}
+      ${f("backup", "Backup because (not good enough for the schedule yet; leave empty for a normal spare)", input("backup", q.backup ?? ""), "w4")}
       ${f("retired", "Retired because (leave empty to keep it in play)", input("retired", q.retired ?? ""), "w4")}
     </div>
     ${isNew ? `<button class="btn" id="delete" style="align-self:flex-start">Delete this new question</button>` : ""}
@@ -267,7 +274,7 @@ function setField(q, k, raw) {
   if (nums.includes(k)) { const v = raw === "" ? null : Number(raw); if (v === null) delete q[k]; else if (Number.isFinite(v)) q[k] = v; return true; }
   if (k === "kind") { q.kind = raw || null; return true; }
   if (k === "alt") { q.alt = raw.trim() || null; return true; }
-  if (k === "retired") { if (raw.trim()) q.retired = raw.trim(); else delete q.retired; return true; }
+  if (k === "retired" || k === "backup") { if (raw.trim()) q[k] = raw.trim(); else delete q[k]; return true; }
   q[k] = raw; return true;
 }
 
@@ -301,7 +308,7 @@ el.addEventListener("click", async (e) => {
   } else if (t.id === "delete") { Q = Q.filter((q) => q.id !== editing); for (const ids of Object.values(DAYS)) ids.forEach((x, i) => { if (x === editing) ids[i] = ""; }); editing = null; touch(); draw(); }
   else if (t.id === "add-day") {
     const dates = Object.keys(DAYS).sort(), next = shift(dates.at(-1), 1), used = dateOfId();
-    DAYS[next] = ORDER.map((c) => { const q = Q.find((x) => x.cat === c && !used[x.id] && !x.retired); if (q) used[q.id] = next; return q?.id ?? ""; });
+    DAYS[next] = ORDER.map((c) => { const q = Q.find((x) => x.cat === c && !used[x.id] && !x.retired && !x.backup); if (q) used[q.id] = next; return q?.id ?? ""; });
     touch(); draw();
   } else if (t.id === "drop-day") { const last = Object.keys(DAYS).sort().at(-1); delete DAYS[last]; touch(); draw(); }
   else if (t.dataset.mirror !== undefined) { const q = byId()[editing], m = mirror(q); if (m && !frozenQ(q.id)) { q.minB = m.min; q.maxB = m.max; touch(); draw(); } }
@@ -311,7 +318,7 @@ el.addEventListener("change", (e) => {
   const s = e.target;
   if (s.dataset.swap) {
     const [d, j] = s.dataset.swap.split("|"), [kind, val] = s.value.split(":");
-    if (kind === "spare") DAYS[d][j] = val;
+    if (kind === "spare") { DAYS[d][j] = val; byId()[val].cat = ORDER[j]; }
     else if (kind === "day") [DAYS[d][j], DAYS[val][j]] = [DAYS[val][j], DAYS[d][j]];
     if (kind) { touch(); draw(); }
   } else if (s.id === "f-status") { filter.status = s.value; draw(); }

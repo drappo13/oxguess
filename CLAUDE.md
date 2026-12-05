@@ -48,6 +48,9 @@ scripts/
   check-content.mjs   validates the bank and the schedule against the game rules (runs in CI before deploy)
   show-schedule.mjs   prints the schedule from today with slider ends and no answers, plus spares and retired
   test-rules.py       live test of the Firestore rules, on 2099 dates
+  questions/          the question factory: fetch and quote-check sources (wiki.py, coords.py, verify.mjs), slider
+                      ends, the scheduler and one-list bulk builders; run it via the `question-factory` skill in
+                      .claude/skills (cache and drafts are gitignored)
   slider-test/        the slider A/B test report (report.mjs, template.html, notes/ per report); run it via the
                       `slider-test` skill in .claude/skills
   explore/            Wikidata (QLever) exploration from the feasibility study
@@ -99,6 +102,8 @@ prototype/            the first single-file mock
   player id). Testing locally: the herd and arms can't be faked on :4321, so use a stubbed `herd-store.js` server.
 - **Changing the questions:** use the question editor (above), or edit `data/schedule.json` (move ids between dates, swap in a spare). To drop a
   question for good, take it off the schedule and give it `"retired": "why"` in the bank rather than deleting it.
+  A sourced question that isn't good enough for the schedule as it stands gets `"backup": "why"`: it stays in the bank
+  to edit or use if needed (the editor lists backups separately and never auto-picks them).
   To set a slider's ends by hand, give the question `min` and `max` (any scale; otherwise log and year sliders
   are generated around the answer; follow the slider rules in `docs/content.md`). Never change a question's `id`: it seeds the slider range and the herd. Run `check-content.mjs` and
   `show-schedule.mjs`. If today's questions change, a device that already played today starts today afresh

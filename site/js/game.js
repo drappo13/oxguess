@@ -162,7 +162,7 @@ export function fmtDisp(q, v, sys = system) {
   if (!imperial(q, sys)) return fmt(q, v);
   return sig3(toDisp(q, v, sys)).toLocaleString("en-GB", { maximumFractionDigits: 2 });
 }
-const SINGULAR = { years: "year" };
+const SINGULAR = { years: "year", days: "day", hours: "hour", points: "point", dollars: "dollar", pounds: "pound", euros: "euro" };
 const suffix = (u, v) => (u ? (u.startsWith("°") ? "" : " ") + (v === 1 && SINGULAR[u] ? SINGULAR[u] : u) : "");
 export const withUnit = (q, v, sys = system) => `${fmtDisp(q, v, sys)}${suffix(dispUnit(q, sys), v)}`;
 function withUnitDelta(q, d) {

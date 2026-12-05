@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what was decided, and why.
 
+## 5 Dec 2026
+
+- **A question factory, and a big bank.** The schedule ran out on 5 Dec. 733 new sourced questions went in at once
+  (541 for the schedule, 192 as backup), from writer subagents per category plus one-list bulk builders (populations,
+  life expectancy, billionaires, independence days, city distances), and 40 days were dealt from 6 Dec to 14 Jan. The
+  tools live in `scripts/questions/` with the `question-factory` skill, so topping up is one request. The owner wants
+  the full bank on hand and fixes the schedule in the editor.
+- **"Backup" questions.** Sourced but below the bar (stock facts for fans, less famous subjects, overlaps):
+  `"backup": "..."` keeps them in the bank, listed separately in the editor and never auto-picked, rather than lost.
+- **The owner's taste written down** in docs/content.md ("What makes a good question"): estimation not recall, every
+  named thing tier-one famous, no "as the crow flies", pop-culture dates sparing, no same type two days running.
+  How well players score is not the aim.
+
 ## 18 Nov 2026
 
 - **One screen for the day.** Home and results repeated the score, rosettes, week tickets, streak and countdown, with a
