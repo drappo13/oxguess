@@ -2742,9 +2742,9 @@
         "url": "https://en.wikipedia.org/wiki/Independence_Day_(India)"
       },
       "evidence": "commemorating the nation's independence from the United Kingdom on 15 August 1947 … Jawaharlal Nehru raised the Indian national flag above the Lahori Gate of the Red Fort in Delhi",
-      "min": 1850,
+      "min": 1700,
       "max": 2000,
-      "minB": 1900,
+      "minB": 1850,
       "maxB": 2026
     },
     {
@@ -8632,7 +8632,7 @@
       "cat": "big",
       "kind": null,
       "type": "nature-depth",
-      "q": "As of 2025, how far below sea level is the surface of the Dead Sea?",
+      "q": "How far below sea level is the surface of the Dead Sea?",
       "answer": 439.78,
       "unit": "m",
       "alt": "about 1,443 ft",
