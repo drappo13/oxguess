@@ -6,8 +6,10 @@ getting close, then see how "the herd" (everyone) guessed. See `docs/vision.md` 
 
 ## Ground rules
 
-- **Personal project.** Commit with the repo-local identity
-  `Freddie Drapkin <52531169+drappo13@users.noreply.github.com>`; check `git config user.email` before committing.
+- **Personal project: never use the work email.** Commit only with the repo-local identity
+  `Freddie Drapkin <52531169+drappo13@users.noreply.github.com>`. This machine's global git identity is a work
+  account, so run `git config user.email` before every commit and stop if it shows anything else. Never put a work
+  email or work GitHub account in commits, PRs, config or files here.
 - **Clean code.** Edit the existing rule or function in place. Never append override blocks to the bottom of
   `site/styles.css` (one rule set per component, in screen order). Remove anything a change makes unused.
 - **Don't change the core game for one-off content.** Fit content into the existing five categories; change data,
