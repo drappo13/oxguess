@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what was decided, and why.
 
+## 27 Dec 2026
+
+- **Long lists for every category.** The schedule ran out on 14 Jan and How big had only 7 spares. 358 questions went
+  in from 25 Wikipedia lists the owner picked (country, island and US state areas, skyscrapers, bridge spans, animal
+  weights, a few lakes; river lengths, longest flights, capital elevations; stadiums, airports, museums, YouTube
+  views, game, film and album sales, top-tier TV episode counts; 10 famous transfers, painting prices, record and
+  average temperatures; company founding years, landmark openings, inventions, 5 suffrage dates, famous
+  universities). 321 main, 37 backup. 33 days dealt, 15 Jan to 16 Feb. The owner dropped the Big Mac Index (too
+  samey) and asked for only a handful of lakes and suffrage dates.
+- **Lists are rationed in the scheduler.** Bulk lists made the bank repetitive (89 life expectancies), so each list
+  seam comes at most once a week, a day holds at most three list questions, and A-to-B distances are capped. A
+  question also can't name a proper noun (Masters, Kenya) used in the previous three days.
+
 ## 5 Dec 2026
 
 - **A question factory, and a big bank.** The schedule ran out on 5 Dec. 733 new sourced questions went in at once

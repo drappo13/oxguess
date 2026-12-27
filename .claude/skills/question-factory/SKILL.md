@@ -16,7 +16,7 @@ taste and the bar every question must clear; "Slider ends" sets min/max/minB/max
 | `coords.py Q1 Q2` | Great-circle distance between two Wikidata items (QLever), with each point. |
 | `verify.mjs drafts/x.json` | The gate: fields, sliders (answer reachable, 5 to 95% along, not mid on both), every `evidence` quote found in the cited article(s), distances recomputed, id not already in the bank. Must print `0 problems`. |
 | `sliders.py` | `log_ends(id, answer)`: round log-slider ends, A and B either side of the middle. |
-| `schedule.mjs picks.json START DAYS` | Deals non-backup questions into days, honouring the soft rules (no same `type` on consecutive days, bulk types 4+ days apart, per-type caps, one comparison/population/space a day). |
+| `schedule.mjs picks.json START DAYS` | Deals non-backup questions into days, honouring the soft rules (no same `type` on consecutive days, bulk types 4+ days apart and list seams a week apart, at most three list questions a day, per-type caps, one comparison/population/space a day, no proper noun repeated within three days). Give untyped spares a unique type (e.g. `solo-<id>`) before passing them in. |
 | `bulk/*.py` | One-list builders: `populations.py` (UN table), `life_expectancy.py`, `billionaires.py` (Forbes), `independence.py`, `city_coords.py` then `city_distances.py`. `countries.py` says which countries count as well known. Each writes `drafts/<name>.json`. |
 
 ## Workflow
